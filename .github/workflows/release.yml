@@ -1,70 +1,168 @@
-name: release
+name: release.yml
 
 on:
   workflow_dispatch:
-    inputs:
-      tag:
-        description: Existing release tag to publish
-        required: true
-        type: string
-
-permissions:
-  contents: write
 
 jobs:
-  release:
+  prepare:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
 
     steps:
-      - name: Select ref
-        id: ref
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            echo "ref=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "ref=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
-          fi
-
       - uses: actions/checkout@v4
         with:
-          ref: ${{ steps.ref.outputs.ref }}
+          fetch-depth: 0
+          ref: ${{ github.ref_name }}
 
-      - name: Install build tools
-        run: sudo apt-get update && sudo apt-get install -y build-essential libxml2-dev pkg-config liblzma-dev
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y jq
 
-      - name: Read and validate version
-        id: version
+      - name: Download release tools
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag="${{ steps.ref.outputs.ref }}"
-          version="${tag#releases/v}"
-          [[ "$tag" == releases/v*.*.* ]] || { echo "Invalid release tag: $tag" >&2; exit 1; }
-          [[ "$version" == "$(tr -d '[:space:]' < VERSION)" ]] || {
-            echo "VERSION does not match release tag" >&2
-            exit 1
-          }
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/toolbox-binaries"
 
-      - name: Build binaries
+          download_asset() {
+            local prefix="$1"
+            local asset="$2"
+            local output="$3"
+            local json release id
+
+            json=$(gh api repos/TiJ-code/ChangelogTool/releases?per_page=100)
+            release=$(jq -c --arg prefix "$prefix" \
+              '[.[] | select(.tag_name | startswith($prefix))] | sort_by(.published_at) | last' \
+              <<< "$json")
+            id=$(jq -r --arg asset "$asset" \
+              '.assets[] | select(.name == $asset) | .id' <<< "$release" | head -n1)
+
+            test "$release" != "null" -a -n "$id" -a "$id" != "null"
+            gh api -H "Accept: application/octet-stream" \
+              repos/TiJ-code/ChangelogTool/releases/assets/"$id" > "$RUNNER_TEMP/toolbox-binaries/$output"
+            chmod +x "$RUNNER_TEMP/toolbox-binaries/$output"
+          }
+
+          download_asset versioning-tool/v VersioningTool VersioningTool
+          download_asset changelog-tool/v ChangelogTool ChangelogTool
+
+      - name: Release version
+        run: "$RUNNER_TEMP/toolbox-binaries/VersioningTool versioning_config.xml --release"
+
+      - name: Generate changelog
+        run: |
+          version=$("$RUNNER_TEMP/toolbox-binaries/VersioningTool" versioning_config.xml --string numeric-version)
+          tool="$RUNNER_TEMP/toolbox-binaries/ChangelogTool"
+          "$tool" --cumulate changelog_config.xml
+          "$tool" --markdown changelog_config.xml --numeric-version="$version"
+          "$tool" --archive changelog_config.xml --numeric-version="$version"
+
+      - name: Commit release metadata
+        run: |
+          version=$("$RUNNER_TEMP/toolbox-binaries/VersioningTool" versioning_config.xml --string numeric-version)
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .
+          git diff --cached --quiet || git commit -m "[ACTION] release $version"
+          git push origin "${{ github.ref_name }}"
+
+      - name: Create release tag
+        id: version
+        run: |
+          version=$("$RUNNER_TEMP/toolbox-binaries/VersioningTool" versioning_config.xml --string numeric-version)
+          tag="release/v$version"
+          git tag "$tag"
+          git push origin "$tag"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: prepare
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: dir-structure-linux
+          - os: windows-latest
+            artifact: dir-structure-windows.exe
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
+
+      - name: Install Linux dependencies
+        if: matrix.os == 'ubuntu-latest'
+        run: sudo apt-get update && sudo apt-get install -y build-essential libxml2-dev pkg-config liblzma-dev
+
+      - name: Setup MSYS2
+        if: matrix.os == 'windows-latest'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-libxml2
+            mingw-w64-x86_64-pkgconf
+
+      - name: Build Linux binary
+        if: matrix.os == 'ubuntu-latest'
         run: |
           cmake -S . -B cmake-build -DCMAKE_BUILD_TYPE=Release
-          cmake --build cmake-build --parallel
+          cmake --build cmake-build --target dir-structure --parallel
+          mkdir artifact
+          cp cmake-build/dir-structure artifact/${{ matrix.artifact }}
+          chmod +x artifact/${{ matrix.artifact }}
 
-      - name: Prepare release assets
+      - name: Build Windows binary
+        if: matrix.os == 'windows-latest'
+        shell: msys2 {0}
         run: |
-          mv cmake-build/dir-structure "dir-structure-${{ steps.version.outputs.version }}"
+          cmake -S . -B cmake-build -DCMAKE_BUILD_TYPE=Release
+          cmake --build cmake-build --target dir-structure --parallel
+          mkdir -p artifact
+          cp cmake-build/dir-structure.exe artifact/${{ matrix.artifact }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: artifact/${{ matrix.artifact }}
+
+  release:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.tag }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: dir-structure-linux
+          path: release
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: dir-structure-windows.exe
+          path: release
 
       - name: Create GitHub release
-        uses: softprops/action-gh-release@v2
-        with:
-          name: "Structure ${{ steps.version.outputs.version }}"
-          tag_name: ${{ steps.ref.outputs.ref }}
-          files: |
-            dir-structure-${{ steps.version.outputs.version }}
-          generate_release_notes: true
-          make_latest: true
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ needs.prepare.outputs.tag }}" \
+            --title "${{ needs.prepare.outputs.tag }}" \
+            --notes-file changelogs/CHANGELOG.md \
+            release/dir-structure-linux \
+            release/dir-structure-windows.exe
