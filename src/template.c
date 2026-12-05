@@ -1,5 +1,7 @@
 #include "template.h"
 
+#include <errno.h>
+#include <inttypes.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -25,6 +27,48 @@ static bool directory_ready(const char *path) {
     }
 
     return false;
+}
+
+static bool validate_template_version(const xmlNode *root_node) {
+    xmlChar *version = xmlGetProp(
+        (xmlNode *)root_node,
+        (const xmlChar *)XML_ATTRIBUTE_VERSION
+    );
+
+    if (version == NULL) {
+        fprintf(stderr, "The XML template is missing its version attribute\n");
+        return false;
+    }
+
+    char *end = NULL;
+    errno = 0;
+    const uintmax_t parsed = strtoumax(
+        (const char *)version,
+        &end,
+        10
+    );
+    const bool parsed_valid = errno != ERANGE &&
+        *end == '\0' &&
+        parsed > 0;
+    char *maximum_end = NULL;
+    errno = 0;
+    const uintmax_t maximum = strtoumax(
+        XML_TEMPLATE_VERSION,
+        &maximum_end,
+        10
+    );
+    const bool valid = parsed_valid &&
+        errno != ERANGE &&
+        *maximum_end == '\0' &&
+        parsed <= maximum;
+
+    xmlFree(version);
+
+    if (!valid) {
+        fprintf(stderr, "XML template format version is not compatible\n");
+    }
+
+    return valid;
 }
 
 static bool create_dirs_node(
@@ -172,6 +216,19 @@ bool xml_template_open(
 
     if (template->document == NULL) {
         fprintf(stderr, "Could not load XML template: %s\n", path);
+        return false;
+    }
+
+    const xmlNode *root_node = xmlDocGetRootElement(template->document);
+
+    if (root_node == NULL) {
+        fprintf(stderr, "The XML template has no root element\n");
+        xml_template_close(template);
+        return false;
+    }
+
+    if (!validate_template_version(root_node)) {
+        xml_template_close(template);
         return false;
     }
 

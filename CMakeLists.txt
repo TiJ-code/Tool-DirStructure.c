@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.16)
 
 project(c_dir_structure LANGUAGES C)
 
-set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD 23)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
@@ -31,6 +31,10 @@ set(SOURCES
         src/project.c
         src/filesystem.c
         src/template.c
+        src/schema.c
+        src/schema_definition.c
+        src/schema_utils.c
+        src/schema_template.c
 )
 
 add_executable(dir-structure ${SOURCES})
