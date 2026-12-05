@@ -68,11 +68,16 @@ static bool create_dirs_node(
         for (const xmlNode *child = dirs_node->children;
              child != NULL;
              child = child->next) {
-            if (child->type != XML_ELEMENT_NODE ||
-                strcmp(
-                    (const char *)child->name,
-                    XML_TAG_DIR
-                ) != 0) {
+            if (child->type != XML_ELEMENT_NODE) {
+                continue;
+            }
+
+            if (strcmp((const char *)child->name, XML_TAG_DIR) != 0) {
+                fprintf(
+                    stderr,
+                    "Warning: unknown element <%s> inside <dirs>\n",
+                    (const char *)child->name
+                );
                 continue;
             }
 
@@ -125,21 +130,30 @@ static bool create_structure_from_document(
         return false;
     }
 
+    if (root_node->type != XML_ELEMENT_NODE) {
+        fprintf(stderr, "The XML template root is not an element\n");
+        return false;
+    }
+
     bool success = true;
 
     for (const xmlNode *node = root_node->children;
          node != NULL;
          node = node->next) {
-        if (node->type != XML_ELEMENT_NODE ||
-            strcmp(
-                (const char *)node->name,
-                XML_TAG_DIRS
-            ) != 0) {
+        if (node->type != XML_ELEMENT_NODE) {
             continue;
         }
 
-        if (!create_dirs_node(node, project)) {
-            success = false;
+        if (strcmp((const char *)node->name, XML_TAG_DIRS) == 0) {
+            if (!create_dirs_node(node, project)) {
+                success = false;
+            }
+        } else {
+            fprintf(
+                stderr,
+                "Warning: unknown element <%s> in XML template\n",
+                (const char *)node->name
+            );
         }
     }
 
