@@ -13,7 +13,12 @@
 
 static inline void mkdir_if_missing(const char *path) { mkdir(path, 0755); }
 
-void replace(char *dst, const char *src, const char *find, const char *repl) {
+void replace(
+    char *dst,
+    const char *src,
+    const char *find,
+    const char *repl
+) {
   const char *pos = strstr(src, find);
 
   if (!pos) {
@@ -21,7 +26,7 @@ void replace(char *dst, const char *src, const char *find, const char *repl) {
     return;
   }
 
-  size_t left = pos - src;
+  const size_t left = pos - src;
 
   strncpy(dst, src, left);
 
@@ -32,8 +37,12 @@ void replace(char *dst, const char *src, const char *find, const char *repl) {
   strcat(dst, pos + strlen(find));
 }
 
-void resolve_path(char *out, const char *pattern, const char *root,
-                  const char *module) {
+void resolve_path(
+    char *out,
+    const char *pattern,
+    const char *root,
+    const char *module
+) {
   char temp[1024];
 
   replace(temp, pattern, "!ROOT", root);
@@ -41,8 +50,12 @@ void resolve_path(char *out, const char *pattern, const char *root,
   replace(out, temp, "!MODULES", module);
 }
 
-void create_dirs(xmlNode *dirs, const char *root, char modules[][MAX],
-                 int moduleCount) {
+void create_dirs(
+    const xmlNode *dirs,
+    const char *root,
+    char modules[][MAX],
+    const int32_t moduleCount
+) {
   xmlChar *pathAttr = xmlGetProp(dirs, (xmlChar *)"name");
 
   if (!pathAttr)
@@ -50,7 +63,7 @@ void create_dirs(xmlNode *dirs, const char *root, char modules[][MAX],
 
   const char *pattern = (char *)pathAttr;
 
-  for (int32 i = 0; i < moduleCount; i++) {
+  for (int32_t i = 0; i < moduleCount; i++) {
     char base[1024];
 
     resolve_path(base, pattern, root, modules[i]);
@@ -58,11 +71,11 @@ void create_dirs(xmlNode *dirs, const char *root, char modules[][MAX],
     mkdir_if_missing(root);
     mkdir_if_missing(base);
 
-    for (xmlNode *child = dirs->children; child; child = child->next) {
+    for (const xmlNode *child = dirs->children; child; child = child->next) {
       if (child->type != XML_ELEMENT_NODE)
         continue;
 
-      if (strcmp((char *)child->name, TAG_DIR))
+      if (strcmp((char *)child->name, TAG_DIR) != 0)
         continue;
 
       xmlChar *name = xmlGetProp(child, (xmlChar *)"name");
@@ -83,12 +96,12 @@ void create_dirs(xmlNode *dirs, const char *root, char modules[][MAX],
   xmlFree(pathAttr);
 }
 
-int32 main(void) {
+int32_t main(void) {
   char root[MAX];
 
   char modules[MAX_MODULES][MAX];
 
-  int32 count = 0;
+  int32_t count = 0;
 
   printf("Root dir:\n> ");
   if (scanf("%255s", root) != 1)
@@ -118,9 +131,9 @@ int32 main(void) {
     return 1;
   }
 
-  xmlNode *rootNode = xmlDocGetRootElement(doc);
+  const xmlNode *rootNode = xmlDocGetRootElement(doc);
 
-  for (xmlNode *n = rootNode->children; n; n = n->next) {
+  for (const xmlNode *n = rootNode->children; n; n = n->next) {
     if (n->type != XML_ELEMENT_NODE)
       continue;
 
