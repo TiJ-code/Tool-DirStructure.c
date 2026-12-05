@@ -109,6 +109,8 @@ static bool create_dirs_node(
             continue;
         }
 
+        printf("Created: %s\n", base_path);
+
         for (const xmlNode *child = dirs_node->children;
              child != NULL;
              child = child->next) {
@@ -151,6 +153,8 @@ static bool create_dirs_node(
                 success = false;
             } else if (!directory_ready(directory_path)) {
                 success = false;
+            } else {
+                printf("Created: %s\n", directory_path);
             }
 
             xmlFree(name);

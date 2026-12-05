@@ -47,6 +47,6 @@ int main(void) {
         return 1;
     }
 
-    puts("Done.");
+    puts("\nDone!");
     return 0;
 }
