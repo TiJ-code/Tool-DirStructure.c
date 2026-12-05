@@ -9,6 +9,10 @@ set(CMAKE_C_EXTENSIONS OFF)
 configure_file(template.xml template.xml COPYONLY)
 
 find_package(PkgConfig REQUIRED)
+if(EXISTS "/usr/local/lib/pkgconfig/libxml-2.0.pc")
+  set(ENV{PKG_CONFIG_PATH}
+      "/usr/local/lib/pkgconfig:$ENV{PKG_CONFIG_PATH}")
+endif()
 pkg_check_modules(LIBXML2 REQUIRED libxml-2.0)
 execute_process(
   COMMAND pkg-config --libs --static libxml-2.0

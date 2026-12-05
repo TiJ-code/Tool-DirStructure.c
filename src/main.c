@@ -3,31 +3,18 @@
 
 #include <stdio.h>
 
-#define MAX_MODULES 100
-#define MAX_NAME_LENGTH 256
-
 int main(void) {
-    char root[MAX_NAME_LENGTH];
-    char modules[MAX_MODULES][MAX_NAME_LENGTH];
-    size_t module_count;
+    Project project;
 
-    printf("Root dir:\n> ");
-
-    if (!read_word(root, sizeof(root))) {
+    if (!read_project(&project)) {
         return 1;
     }
 
-    printf("\nModules (exit: #END):\n");
-
-    if (!read_modules(modules, MAX_MODULES, &module_count)) {
-        return 1;
-    }
+    puts("\nCreating structure...");
 
     if (!create_structure_from_template(
         "template.xml",
-        root,
-        modules,
-        module_count
+        &project
     )) {
         return 1;
     }

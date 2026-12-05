@@ -1,5 +1,7 @@
 #include "template.h"
 
+#include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 
 #include "filesystem.h"
@@ -14,8 +16,8 @@
 static bool create_dirs_node(
     const xmlNode *dirs_node,
     const char *root,
-    char modules[][256],
-    size_t module_count
+    const char modules[][MAX_PATH_LENGTH],
+    const size_t module_count
 ) {
     xmlChar *path_attribute = xmlGetProp(
         (xmlNode *)dirs_node,
@@ -67,7 +69,7 @@ static bool create_dirs_node(
 
             char directory_path[2048];
 
-            int written = snprintf(
+            const int32_t written = snprintf(
                 directory_path,
                 sizeof(directory_path),
                 "%s/%s",
@@ -92,9 +94,7 @@ static bool create_dirs_node(
 
 bool create_structure_from_template(
     const char *template_path,
-    const char *root,
-    char modules[][256],
-    size_t module_count
+    const Project *project
 ) {
     xmlDoc *document = xmlReadFile(template_path, NULL, 0);
 
@@ -118,7 +118,12 @@ bool create_structure_from_template(
             continue;
         }
 
-        if (!create_dirs_node(node, root, modules, module_count)) {
+        if (!create_dirs_node(
+            node,
+            project->root,
+            project->modules,
+            project->module_count
+        )) {
             success = false;
         }
     }

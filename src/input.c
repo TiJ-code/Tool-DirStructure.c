@@ -15,14 +15,18 @@ bool read_word(char *buffer, const size_t buffer_size) {
     return buffer[0] != '\0';
 }
 
-bool read_modules(
-    char modules[][256],
-    const size_t module_capacity,
-    size_t *module_count
-) {
-    *module_count = 0;
+bool read_project(Project *project) {
+    project->module_count = 0;
 
-    while (*module_count < module_capacity) {
+    printf("Root dir:\n> ");
+
+    if (!read_word(project->root, sizeof(project->root))) {
+        return false;
+    }
+
+    printf("\nModules (exit: %s):\n", END_WORD);
+
+    while (project->module_count < MAX_MODULE_COUNT) {
         printf("> ");
 
         char input[256];
@@ -36,13 +40,13 @@ bool read_modules(
         }
 
         snprintf(
-            modules[*module_count],
-            sizeof(modules[*module_count]),
+            project->modules[project->module_count],
+            sizeof(project->modules[project->module_count]),
             "%s",
             input
         );
 
-        (*module_count)++;
+        project->module_count++;
     }
 
     return true;
