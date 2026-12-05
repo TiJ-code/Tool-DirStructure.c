@@ -85,6 +85,15 @@ static bool create_dirs_node(
         return false;
     }
 
+    if (!validate_path_pattern((const char *)path_attribute)) {
+        fprintf(
+            stderr,
+            "Template path must contain !ROOT before !MODULES\n"
+        );
+        xmlFree(path_attribute);
+        return false;
+    }
+
     bool success = true;
 
     for (size_t i = 0; i < project->modules.count; i++) {

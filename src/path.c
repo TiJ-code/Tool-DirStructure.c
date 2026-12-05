@@ -79,6 +79,10 @@ bool resolve_path(
 ) {
     char root_path[PATH_BUFFER_SIZE];
 
+    if (!validate_path_pattern(pattern)) {
+        return false;
+    }
+
     if (!replace_token(
         root_path,
         sizeof(root_path),
@@ -96,6 +100,20 @@ bool resolve_path(
         "!MODULES",
         module
     );
+}
+
+bool validate_path_pattern(const char *pattern) {
+    if (pattern == NULL) {
+        return false;
+    }
+
+    const char *module_token = strstr(pattern, "!MODULES");
+    if (module_token == NULL) {
+        return true;
+    }
+
+    const char *root_token = strstr(pattern, "!ROOT");
+    return root_token != NULL && root_token < module_token;
 }
 
 bool join_path(

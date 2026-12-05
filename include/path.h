@@ -19,6 +19,8 @@ bool resolve_path(
     const char *module
 );
 
+bool validate_path_pattern(const char *pattern);
+
 bool join_path(
     char *output,
     size_t output_size,

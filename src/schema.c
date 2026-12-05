@@ -1,4 +1,36 @@
 #include "schema_internal.h"
+#include "path.h"
+#include "xml_template.h"
+
+static bool validate_template_paths(const xmlNode *template_root) {
+    for (const xmlNode *node = template_root->children;
+         node != NULL;
+         node = node->next) {
+        if (node->type != XML_ELEMENT_NODE ||
+            !name_is(node, XML_TAG_DIRS)) {
+            continue;
+        }
+
+        xmlChar *path = xmlGetProp(
+            (xmlNode *)node,
+            (const xmlChar *)ATTRIBUTE_NAME
+        );
+
+        const bool valid = path != NULL &&
+            validate_path_pattern((const char *)path);
+        xmlFree(path);
+
+        if (!valid) {
+            fprintf(
+                stderr,
+                "Template path must contain !ROOT before !MODULES\n"
+            );
+            return false;
+        }
+    }
+
+    return true;
+}
 
 bool structure_schema_open(
     const AppConfig *config,
@@ -72,7 +104,8 @@ bool structure_schema_validation(
         expected_name != NULL &&
         xmlStrcmp(template_root->name, expected_name) == 0 &&
         validate_node_attributes(template_root, schema_root) &&
-        validate_children(schema, template_root, schema_root);
+        validate_children(schema, template_root, schema_root) &&
+        validate_template_paths(template_root);
 
     xmlFree(expected_name);
     return valid;
