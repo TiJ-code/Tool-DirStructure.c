@@ -14,9 +14,7 @@
 
 static bool create_dirs_node(
     const xmlNode *dirs_node,
-    const char *root,
-    const Module modules[],
-    const size_t module_count
+    const Project *project
 ) {
     xmlChar *path_attribute = xmlGetProp(
         (xmlNode *)dirs_node,
@@ -30,29 +28,36 @@ static bool create_dirs_node(
 
     bool success = true;
 
-    for (size_t i = 0; i < module_count; i++) {
-        const Module *module = &modules[i];
+    for (size_t i = 0; i < project->module_count; i++) {
+        const Module *module = &project->modules[i];
         char base_path[PATH_BUFFER_SIZE];
 
         if (!resolve_path(
-            base_path,
-            sizeof(base_path),
-            (const char *)path_attribute,
-            root,
-            module->name
-        )) {
+                base_path,
+                sizeof(base_path),
+                (const char *)path_attribute,
+                project->root,
+                module->name
+            )) {
             fprintf(stderr, "Resolved path is too long\n");
             success = false;
             continue;
         }
 
-        if (!ensure_directory(root) || !ensure_directory(base_path)) {
+        if (!ensure_directory(project->root) ||
+            !ensure_directory(base_path)) {
             success = false;
             continue;
         }
 
-        for (const xmlNode *child = dirs_node->children; child != NULL; child = child->next) {
-            if (child->type != XML_ELEMENT_NODE || strcmp((const char *)child->name, XML_TAG_DIR) != 0) {
+        for (const xmlNode *child = dirs_node->children;
+             child != NULL;
+             child = child->next) {
+            if (child->type != XML_ELEMENT_NODE ||
+                strcmp(
+                    (const char *)child->name,
+                    XML_TAG_DIR
+                ) != 0) {
                 continue;
             }
 
@@ -62,14 +67,17 @@ static bool create_dirs_node(
             );
 
             if (name == NULL) {
-                fprintf(stderr, "The <dir> element is missing its name attribute\n");
+                fprintf(
+                    stderr,
+                    "The <dir> element is missing its name attribute\n"
+                );
                 success = false;
                 continue;
             }
 
             char directory_path[DIRECTORY_PATH_SIZE];
 
-            const int32_t written = snprintf(
+            const int written = snprintf(
                 directory_path,
                 sizeof(directory_path),
                 "%s/%s",
@@ -77,7 +85,8 @@ static bool create_dirs_node(
                 (const char *)name
             );
 
-            if (written < 0 || (size_t) written >= sizeof(directory_path)) {
+            if (written < 0 ||
+                (size_t)written >= sizeof(directory_path)) {
                 fprintf(stderr, "Directory path is too long\n");
                 success = false;
             } else if (!ensure_directory(directory_path)) {
@@ -92,42 +101,77 @@ static bool create_dirs_node(
     return success;
 }
 
-bool create_structure_from_template(
-    const char *template_path,
+static bool create_structure_from_document(
+    const xmlDoc *document,
     const Project *project
 ) {
-    xmlDoc *document = xmlReadFile(template_path, NULL, 0);
-
-    if (document == NULL) {
-        fprintf(stderr, "Could not load XML template: %s\n", template_path);
-        return false;
-    }
-
-    const xmlNode *root_node = xmlDocGetRootElement(document);
+    const xmlNode *root_node = xmlDocGetRootElement(
+        (xmlDoc *)document
+    );
 
     if (root_node == NULL) {
         fprintf(stderr, "The XML template has no root element\n");
-        xmlFreeDoc(document);
         return false;
     }
 
     bool success = true;
 
-    for (const xmlNode *node = root_node->children; node != NULL; node = node->next) {
-        if (node->type != XML_ELEMENT_NODE || strcmp((const char *)node->name, XML_TAG_DIRS) != 0) {
+    for (const xmlNode *node = root_node->children;
+         node != NULL;
+         node = node->next) {
+        if (node->type != XML_ELEMENT_NODE ||
+            strcmp(
+                (const char *)node->name,
+                XML_TAG_DIRS
+            ) != 0) {
             continue;
-        }
+            }
 
-        if (!create_dirs_node(
-            node,
-            project->root,
-            project->modules,
-            project->module_count
-        )) {
+        if (!create_dirs_node(node, project)) {
             success = false;
         }
+         }
+
+    return success;
+}
+
+bool xml_template_open(
+    XmlTemplate *template,
+    const char *path
+) {
+    if (template == NULL || path == NULL) {
+        return false;
     }
 
-    xmlFreeDoc(document);
-    return success;
+    template->document = xmlReadFile(path, NULL, 0);
+
+    if (template->document == NULL) {
+        fprintf(stderr, "Could not load XML template: %s\n", path);
+        return false;
+    }
+
+    return true;
+}
+
+void xml_template_close(XmlTemplate *template) {
+    if (template == NULL || template->document == NULL) {
+        return;
+    }
+
+    xmlFreeDoc(template->document);
+    template->document = NULL;
+}
+
+bool xml_template_create_structure(
+    const XmlTemplate *template,
+    const Project *project
+) {
+    if (template == NULL || template->document == NULL || project == NULL) {
+        return false;
+    }
+
+    return create_structure_from_document(
+        (const xmlDoc *)template->document,
+        project
+    );
 }

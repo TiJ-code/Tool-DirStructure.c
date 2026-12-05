@@ -1,10 +1,22 @@
 #pragma once
 
 #include <stdbool.h>
+#include <libxml/tree.h>
 
 #include "project.h"
 
-bool create_structure_from_template(
-    const char *template_path,
+typedef struct {
+    xmlDoc *document;
+} XmlTemplate;
+
+bool xml_template_open(
+    XmlTemplate *template,
+    const char *path
+);
+
+void xml_template_close(XmlTemplate *template);
+
+bool xml_template_create_structure(
+    const XmlTemplate *template,
     const Project *project
 );
