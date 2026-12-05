@@ -50,14 +50,12 @@ jobs:
 
       - name: Build binaries
         run: |
-          make clean
-          make
-          make static
+          cmake -S . -B cmake-build -DCMAKE_BUILD_TYPE=Release
+          cmake --build cmake-build --parallel
 
       - name: Prepare release assets
         run: |
-          mv build "structure-${{ steps.version.outputs.version }}"
-          mv build-static "structure-static-${{ steps.version.outputs.version }}"
+          mv cmake-build/dir-structure "dir-structure-${{ steps.version.outputs.version }}"
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
@@ -65,8 +63,7 @@ jobs:
           name: "Structure ${{ steps.version.outputs.version }}"
           tag_name: ${{ steps.ref.outputs.ref }}
           files: |
-            structure-${{ steps.version.outputs.version }}
-            structure-static-${{ steps.version.outputs.version }}
+            dir-structure-${{ steps.version.outputs.version }}
           generate_release_notes: true
           make_latest: true
         env:

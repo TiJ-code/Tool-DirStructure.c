@@ -8,9 +8,14 @@ A very simple c program, that can create parameterized directory structures.
 - `include/`: public headers
 - `template.xml`: directory structure template
 
-Build with either `cmake -S . -B cmake-build && cmake --build cmake-build` or `make`.
-The Makefile delegates to CMake and keeps the `build` and `build-static` compatibility
-artifacts.
+Build with CMake:
+
+```sh
+cmake -S . -B cmake-build -DCMAKE_BUILD_TYPE=Release
+cmake --build cmake-build
+```
+
+The `dir-structure` target produces the statically linked `dir-structure` executable.
 
 ## Example
 

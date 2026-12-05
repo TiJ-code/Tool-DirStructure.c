@@ -21,13 +21,9 @@ separate_arguments(LIBXML2_STATIC_LINK_FLAGS NATIVE_COMMAND
 
 set(SOURCES src/main.c)
 
-add_executable(structure ${SOURCES})
-target_include_directories(structure PRIVATE include)
-target_compile_options(structure PRIVATE -Wall -Wextra)
-target_link_libraries(structure PRIVATE PkgConfig::LIBXML2)
-
-add_executable(structure-static ${SOURCES})
-target_include_directories(structure-static PRIVATE include)
-target_compile_options(structure-static PRIVATE -Wall -Wextra)
-target_link_options(structure-static PRIVATE ${LIBXML2_STATIC_LINK_FLAGS})
-target_link_libraries(structure-static PRIVATE PkgConfig::LIBXML2)
+add_executable(dir-structure ${SOURCES})
+target_include_directories(dir-structure PRIVATE include)
+target_compile_options(dir-structure PRIVATE -Wall -Wextra)
+target_link_options(dir-structure PRIVATE -static)
+target_link_options(dir-structure PRIVATE ${LIBXML2_STATIC_LINK_FLAGS})
+target_link_libraries(dir-structure PRIVATE PkgConfig::LIBXML2)
