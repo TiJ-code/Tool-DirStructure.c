@@ -75,7 +75,7 @@ jobs:
         id: version
         run: |
           version=$("$RUNNER_TEMP/toolbox-binaries/VersioningTool" versioning_config.xml --string numeric-version)
-          tag="release/v$version"
+          tag="releases/v$version"
           git tag "$tag"
           git push origin "$tag"
           echo "version=$version" >> "$GITHUB_OUTPUT"

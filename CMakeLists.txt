@@ -39,6 +39,7 @@ set(SOURCES
 
 add_executable(dir-structure ${SOURCES})
 target_include_directories(dir-structure PRIVATE include ${LIBXML2_INCLUDE_DIRS})
+target_compile_definitions(dir-structure PRIVATE LIBXML_STATIC)
 target_compile_options(dir-structure PRIVATE -Wall -Wextra)
 target_link_options(dir-structure PRIVATE -static)
 target_link_libraries(dir-structure PRIVATE ${LIBXML2_STATIC_LINK_FLAGS})

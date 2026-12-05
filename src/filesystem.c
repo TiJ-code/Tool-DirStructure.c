@@ -1,13 +1,26 @@
 #include "filesystem.h"
 
 #include <errno.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 
+#ifdef _WIN32
+#include <direct.h>
+#endif
+
+static int make_directory(const char *path) {
+#ifdef _WIN32
+    return _mkdir(path);
+#else
+    return mkdir(path, 0755);
+#endif
+}
+
 static DirectoryResult ensure_single_directory(const char *path) {
-    if (mkdir(path, 0755) == 0) {
+    if (make_directory(path) == 0) {
         return DIRECTORY_OK;
     }
 
