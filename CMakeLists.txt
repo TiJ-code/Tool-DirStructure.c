@@ -43,3 +43,23 @@ target_compile_definitions(dir-structure PRIVATE LIBXML_STATIC)
 target_compile_options(dir-structure PRIVATE -Wall -Wextra)
 target_link_options(dir-structure PRIVATE -static)
 target_link_libraries(dir-structure PRIVATE ${LIBXML2_STATIC_LINK_FLAGS})
+
+include(CTest)
+
+if(BUILD_TESTING)
+  file(GLOB TEST_SCRIPTS CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/tests/*.ctest"
+  )
+
+  foreach(TEST_SCRIPT IN LISTS TEST_SCRIPTS)
+    get_filename_component(TEST_NAME "${TEST_SCRIPT}" NAME_WE)
+
+    add_test(
+      NAME "${TEST_NAME}"
+      COMMAND ${CMAKE_COMMAND}
+        "-DTEST_EXECUTABLE=$<TARGET_FILE:dir-structure>"
+        "-DTEST_BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}"
+        -P "${TEST_SCRIPT}"
+    )
+  endforeach()
+endif()

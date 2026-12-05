@@ -6,16 +6,59 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+          - os: windows-latest
+
+    runs-on: ${{ matrix.os }}
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install build tools
+      - name: Install Linux dependencies
+        if: matrix.os == 'ubuntu-latest'
         run: sudo apt-get update && sudo apt-get install -y build-essential libxml2-dev pkg-config liblzma-dev
 
-      - name: Configure
+      - name: Setup MSYS2
+        if: matrix.os == 'windows-latest'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-libxml2
+            mingw-w64-x86_64-pkgconf
+
+      - name: Configure for Linux
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
         run: cmake -S . -B cmake-build -DCMAKE_BUILD_TYPE=Release
 
-      - name: Build binary
+      - name: Configure for Windows
+        if: matrix.os == 'windows-latest'
+        shell: 'msys2 {0}'
+        run: cmake -S . -B cmake-build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build for Linux
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
         run: cmake --build cmake-build --target dir-structure --parallel
+
+      - name: Build for Windows
+        if: matrix.os == 'windows-latest'
+        shell: 'msys2 {0}'
+        run: cmake --build cmake-build --target dir-structure --parallel
+
+      - name: Test for Linux
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: ctest --test-dir cmake-build --output-on-failure
+
+      - name: Test for Windows
+        if: matrix.os == 'windows-latest'
+        shell: 'msys2 {0}'
+        run: ctest --test-dir cmake-build --output-on-failure

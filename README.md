@@ -110,6 +110,15 @@ The resulting statically linked executable is:
 cmake-build/dir-structure
 ```
 
+Run the CMake tests with:
+
+```sh
+ctest --test-dir cmake-build --output-on-failure
+```
+
+Test scripts are auto-discovered from `tests/*.ctest` during CMake
+configuration.
+
 # Dependencies
 
 This project uses:
@@ -121,4 +130,3 @@ This project uses:
 # License
 
 This project is licensed under the [Apache-2.0 License](LICENSE).
-

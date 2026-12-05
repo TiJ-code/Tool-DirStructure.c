@@ -1,0 +1,30 @@
+if(NOT DEFINED TEST_EXECUTABLE OR NOT DEFINED TEST_BINARY_DIR)
+  message(FATAL_ERROR "TEST_EXECUTABLE and TEST_BINARY_DIR are required")
+endif()
+
+set(TEST_DIR "${TEST_BINARY_DIR}/ctest-${CMAKE_CURRENT_LIST_NAME}")
+file(REMOVE_RECURSE "${TEST_DIR}")
+file(MAKE_DIRECTORY "${TEST_DIR}")
+file(COPY "${TEST_BINARY_DIR}/template.xml" DESTINATION "${TEST_DIR}")
+file(WRITE "${TEST_DIR}/input.txt" "root\nmodule\n#END\n")
+
+execute_process(
+  COMMAND "${TEST_EXECUTABLE}"
+  WORKING_DIRECTORY "${TEST_DIR}"
+  INPUT_FILE "${TEST_DIR}/input.txt"
+  RESULT_VARIABLE result
+  OUTPUT_VARIABLE output
+  ERROR_VARIABLE error_output
+)
+
+if(NOT result EQUAL 0)
+  message(FATAL_ERROR
+    "CLI test failed with result ${result}\n"
+    "stdout:\n${output}\n"
+    "stderr:\n${error_output}"
+  )
+endif()
+
+if(NOT IS_DIRECTORY "${TEST_DIR}/root/module/0_scripts")
+  message(FATAL_ERROR "Default template directory was not created")
+endif()
