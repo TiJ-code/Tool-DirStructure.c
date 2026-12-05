@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<changelog>
+    <topic name="default">
+        <component ref="cli">
+            <category name="fixes">
+                <entry>template discovery in configured build output directories</entry>
+                <entry>static linking and continuous-integration build warnings</entry>
+            </category>
+            <category name="removals">
+                <entry>Makefile-based build configuration</entry>
+            </category>
+            <category name="refactorings">
+                <entry>the project structure into dedicated src and include directories</entry>
+                <entry>the build system from direct Makefile compilation to CMake</entry>
+                <entry>schema validation into dedicated implementation modules</entry>
+                <entry>the application into focused source modules</entry>
+                <entry>directory and module state into dedicated project abstractions</entry>
+                <entry>XML document access behind an XmlTemplate abstraction</entry>
+                <entry>filesystem results into explicit directory status values</entry>
+                <entry>reusable file-building operations</entry>
+                <entry>the template root element to align with the Rust implementation</entry>
+            </category>
+            <category name="additions">
+                <entry>a self-defined schema format for XML templates</entry>
+                <entry>schema validation built into the executable</entry>
+                <entry>required and value-constrained attribute validation</entry>
+                <entry>explicit child element and occurrence validation</entry>
+                <entry>template schema version selection</entry>
+                <entry>an application configuration abstraction</entry>
+                <entry>dynamic module storage without a fixed module limit</entry>
+                <entry>XML template validation</entry>
+                <entry>progress feedback for each created directory</entry>
+                <entry>relative, nested, and absolute root paths</entry>
+                <entry>relative, nested, and absolute module paths</entry>
+                <entry>recursive creation of nested directory paths</entry>
+            </category>
+        </component>
+    </topic>
+</changelog>
