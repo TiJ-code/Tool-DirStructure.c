@@ -19,7 +19,13 @@ execute_process(
 separate_arguments(LIBXML2_STATIC_LINK_FLAGS NATIVE_COMMAND
                    "${LIBXML2_STATIC_LINK_FLAGS}")
 
-set(SOURCES src/main.c)
+set(SOURCES
+        src/main.c
+        src/input.c
+        src/path.c
+        src/filesystem.c
+        src/template.c
+)
 
 add_executable(dir-structure ${SOURCES})
 target_include_directories(dir-structure PRIVATE include ${LIBXML2_INCLUDE_DIRS})
