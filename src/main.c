@@ -20,6 +20,23 @@ static void print_version() {
     fputc('\n', stdout);
 }
 
+static void print_usage(const char *program_name, FILE *stream) {
+    fprintf(
+        stream,
+        "Dir-Structure v%s\n"
+        "Usage: %s [OPTIONS]\n"
+        "\n"
+        "Generate a directory structure from an XML template.\n"
+        "\n"
+        "Options:\n"
+        "  --template <file.xml>  Use FILE instead of template.xml\n"
+        "  --version              Print the program version\n"
+        "  -h, --help             Print this help message\n",
+        (const char *)version,
+        program_name
+    );
+}
+
 int main(int argc, char *argv[]) {
     Project project;
     AppConfig config = app_config_default();
@@ -37,9 +54,12 @@ int main(int argc, char *argv[]) {
         } else if (strcmp(argv[i], "--version") == 0) {
             print_version();
             return 0;
+        } else if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
+            print_usage(argv[0], stdout);
+            return 0;
         } else {
             fprintf(stderr, "Unknown argument: %s\n", argv[i]);
-            fprintf(stderr, "Usage: %s <[--template FILE] | [--version]>\n", argv[0]);
+            print_usage(argv[0], stderr);
             return 1;
         }
     }
