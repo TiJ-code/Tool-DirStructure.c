@@ -41,12 +41,11 @@ bool validate_name(const char *name) {
 }
 
 bool read_project(const AppConfig *config, Project *project) {
-    if (project == NULL || config == NULL ||
-        config->max_module_count > MAX_MODULE_COUNT) {
+    if (project == NULL || config == NULL) {
         return false;
     }
 
-    project->module_count = 0;
+    project_init(project);
 
     printf("Root dir:\n> ");
 
@@ -61,25 +60,27 @@ bool read_project(const AppConfig *config, Project *project) {
 
     printf("\nModules (exit: %s):\n", config->end_word);
 
-    while (project->module_count < config->max_module_count) {
+    while (true) {
+        char module_name[MAX_PATH_LENGTH];
+
         printf("> ");
 
-        Module *module = &project->modules[project->module_count];
-
-        if (!read_word(module->name, sizeof(module->name))) {
+        if (!read_word(module_name, sizeof(module_name))) {
             return false;
         }
 
-        if (strcmp(module->name, config->end_word) == 0) {
+        if (strcmp(module_name, config->end_word) == 0) {
             return true;
         }
 
-        if (!validate_name(module->name)) {
-            fprintf(stderr, "Invalid module name: %s\n", module->name);
+        if (!validate_name(module_name)) {
+            fprintf(stderr, "Invalid module name: %s\n", module_name);
             return false;
         }
 
-        project->module_count++;
+        if (!project_add_module(project, module_name)) {
+            return false;
+        }
     }
 
     return true;

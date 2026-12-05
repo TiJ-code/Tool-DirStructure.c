@@ -18,7 +18,6 @@ bool xml_template_open(
 void xml_template_close(XmlTemplate *template);
 
 bool xml_template_create_structure(
-    const AppConfig *config,
     const XmlTemplate *template,
     const Project *project
 );

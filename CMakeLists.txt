@@ -28,6 +28,7 @@ set(SOURCES
         src/config.c
         src/input.c
         src/path.c
+        src/project.c
         src/filesystem.c
         src/template.c
 )
