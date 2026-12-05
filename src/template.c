@@ -6,22 +6,21 @@
 
 #include "filesystem.h"
 #include "path.h"
+#include "config.h"
+#include "xml_template.h"
 
 #include <libxml2/libxml/parser.h>
 #include <libxml2/libxml/tree.h>
 
-#define TAG_DIRS "dirs"
-#define TAG_DIR "dir"
-
 static bool create_dirs_node(
     const xmlNode *dirs_node,
     const char *root,
-    const char modules[][MAX_PATH_LENGTH],
+    const Module modules[],
     const size_t module_count
 ) {
     xmlChar *path_attribute = xmlGetProp(
         (xmlNode *)dirs_node,
-        (const xmlChar *)"name"
+        (const xmlChar *)XML_ATTRIBUTE_NAME
     );
 
     if (path_attribute == NULL) {
@@ -32,14 +31,15 @@ static bool create_dirs_node(
     bool success = true;
 
     for (size_t i = 0; i < module_count; i++) {
-        char base_path[1024];
+        const Module *module = &modules[i];
+        char base_path[PATH_BUFFER_SIZE];
 
         if (!resolve_path(
             base_path,
             sizeof(base_path),
             (const char *)path_attribute,
             root,
-            modules[i]
+            module->name
         )) {
             fprintf(stderr, "Resolved path is too long\n");
             success = false;
@@ -52,13 +52,13 @@ static bool create_dirs_node(
         }
 
         for (const xmlNode *child = dirs_node->children; child != NULL; child = child->next) {
-            if (child->type != XML_ELEMENT_NODE || strcmp((const char *)child->name, TAG_DIR) != 0) {
+            if (child->type != XML_ELEMENT_NODE || strcmp((const char *)child->name, XML_TAG_DIR) != 0) {
                 continue;
             }
 
             xmlChar *name = xmlGetProp(
                 (xmlNode *)child,
-                (const xmlChar *)"name"
+                (const xmlChar *)XML_ATTRIBUTE_NAME
             );
 
             if (name == NULL) {
@@ -67,7 +67,7 @@ static bool create_dirs_node(
                 continue;
             }
 
-            char directory_path[2048];
+            char directory_path[DIRECTORY_PATH_SIZE];
 
             const int32_t written = snprintf(
                 directory_path,
@@ -114,7 +114,7 @@ bool create_structure_from_template(
     bool success = true;
 
     for (const xmlNode *node = root_node->children; node != NULL; node = node->next) {
-        if (node->type != XML_ELEMENT_NODE || strcmp((const char *)node->name, TAG_DIRS) != 0) {
+        if (node->type != XML_ELEMENT_NODE || strcmp((const char *)node->name, XML_TAG_DIRS) != 0) {
             continue;
         }
 

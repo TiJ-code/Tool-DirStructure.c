@@ -1,5 +1,6 @@
 #include "input.h"
 #include "template.h"
+#include "config.h"
 
 #include <stdio.h>
 
@@ -13,7 +14,7 @@ int main(void) {
     puts("\nCreating structure...");
 
     if (!create_structure_from_template(
-        "template.xml",
+        TEMPLATE_FILE,
         &project
     )) {
         return 1;

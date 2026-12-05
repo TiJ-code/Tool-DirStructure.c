@@ -29,22 +29,15 @@ bool read_project(Project *project) {
     while (project->module_count < MAX_MODULE_COUNT) {
         printf("> ");
 
-        char input[256];
+        Module *module = &project->modules[project->module_count];
 
-        if (!read_word(input, sizeof(input))) {
+        if (!read_word(module->name, sizeof(module->name))) {
             return false;
         }
 
-        if (strcmp(input, END_WORD) == 0) {
+        if (strcmp(module->name, END_WORD) == 0) {
             return true;
         }
-
-        snprintf(
-            project->modules[project->module_count],
-            sizeof(project->modules[project->module_count]),
-            "%s",
-            input
-        );
 
         project->module_count++;
     }

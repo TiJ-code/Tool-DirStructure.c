@@ -1,4 +1,5 @@
 #include "path.h"
+#include "config.h"
 
 #include <stdint.h>
 #include <stdio.h>
@@ -36,7 +37,7 @@ bool resolve_path(
     const char *pattern,
     const char *root,
     const char *module) {
-    char root_path[1024];
+    char root_path[PATH_BUFFER_SIZE];
 
     if (!replace_token(
         root_path,
