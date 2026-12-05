@@ -12,6 +12,21 @@
 #include <libxml2/libxml/parser.h>
 #include <libxml2/libxml/tree.h>
 
+static bool directory_ready(const char *path) {
+    const DirectoryResult result = ensure_directory(path);
+
+    switch (result) {
+        case DIRECTORY_OK:
+        case DIRECTORY_ALREADY_EXISTS:
+            return true;
+
+        case DIRECTORY_CREATE_FAILED:
+            return false;
+    }
+
+    return false;
+}
+
 static bool create_dirs_node(
     const xmlNode *dirs_node,
     const Project *project
@@ -44,8 +59,8 @@ static bool create_dirs_node(
             continue;
         }
 
-        if (!ensure_directory(project->root) ||
-            !ensure_directory(base_path)) {
+        if (!directory_ready(project->root) ||
+            !directory_ready(base_path)) {
             success = false;
             continue;
         }
@@ -89,7 +104,7 @@ static bool create_dirs_node(
                 (size_t)written >= sizeof(directory_path)) {
                 fprintf(stderr, "Directory path is too long\n");
                 success = false;
-            } else if (!ensure_directory(directory_path)) {
+            } else if (!directory_ready(directory_path)) {
                 success = false;
             }
 
