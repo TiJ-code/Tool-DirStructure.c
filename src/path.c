@@ -1,9 +1,41 @@
 #include "path.h"
 #include "config.h"
 
-#include <stdint.h>
-#include <stdio.h>
 #include <string.h>
+
+static bool copy_text(
+    char *destination,
+    size_t destination_size,
+    const char *source,
+    size_t source_length
+) {
+    if (source_length >= destination_size) {
+        return false;
+    }
+
+    memcpy(destination, source, source_length);
+    destination[source_length] = '\0';
+
+    return true;
+}
+
+static bool append_text(
+    char *destination,
+    size_t destination_size,
+    size_t *length,
+    const char *source,
+    size_t source_length
+) {
+    if (*length >= destination_size || source_length > destination_size - *length - 1) {
+        return false;
+    }
+
+    memcpy(destination + *length, source, source_length);
+    *length += source_length;
+    destination[*length] = '\0';
+
+    return true;
+}
 
 bool replace_token(
     char *destination,
@@ -15,20 +47,27 @@ bool replace_token(
     const char *match = strstr(source, token);
 
     if (match == NULL) {
-        return snprintf(destination, destination_size, "%s", source) < (int32_t) destination_size;
+        return copy_text(destination, destination_size, source, strlen(source));
     }
 
     const size_t prefix_length = (size_t)(match - source);
+    const size_t token_length = strlen(token);
+    const size_t replacement_length = strlen(replacement);
+    const size_t suffix_length = strlen(match + token_length);
 
-    return snprintf(
-        destination,
-        destination_size,
-        "%.*s%s%s",
-        (int32_t) prefix_length,
-        source,
-        replacement,
-        match + strlen(token)
-    ) < (int32_t) destination_size;
+    size_t output_length = 0;
+
+    destination[0] = '\0';
+
+    if (!append_text(destination, destination_size, &output_length, source, prefix_length)) {
+        return false;
+    }
+
+    if (!append_text(destination, destination_size, &output_length, replacement, replacement_length)) {
+        return false;
+    }
+
+    return append_text(destination, destination_size, &output_length, match + token_length, suffix_length);
 }
 
 bool resolve_path(
@@ -36,7 +75,8 @@ bool resolve_path(
     const size_t output_size,
     const char *pattern,
     const char *root,
-    const char *module) {
+    const char *module
+) {
     char root_path[PATH_BUFFER_SIZE];
 
     if (!replace_token(

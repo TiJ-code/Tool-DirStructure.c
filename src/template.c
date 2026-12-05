@@ -100,8 +100,10 @@ static bool create_dirs_node(
                 (const char *)name
             );
 
-            if (written < 0 ||
-                (size_t)written >= sizeof(directory_path)) {
+            if (written < 0) {
+                fprintf(stderr, "Could not load format directory path\n");
+                success = false;
+            } else if ((size_t)written >= sizeof(directory_path)) {
                 fprintf(stderr, "Directory path is too long\n");
                 success = false;
             } else if (!directory_ready(directory_path)) {
@@ -140,12 +142,12 @@ static bool create_structure_from_document(
                 XML_TAG_DIRS
             ) != 0) {
             continue;
-            }
+        }
 
         if (!create_dirs_node(node, project)) {
             success = false;
         }
-         }
+    }
 
     return success;
 }

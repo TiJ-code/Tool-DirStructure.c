@@ -1,13 +1,14 @@
 #include "input.h"
 
-#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include <limits.h>
 
 #define END_WORD "#END"
 
 bool read_word(char *buffer, const size_t buffer_size) {
-    if (fgets(buffer, (int32_t) buffer_size, stdin) == NULL) {
+    if (buffer_size > INT_MAX ||
+        fgets(buffer, (int)buffer_size, stdin) == NULL) {
         return false;
     }
 
