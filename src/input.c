@@ -1,10 +1,9 @@
 #include "input.h"
 
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <limits.h>
-
-#define END_WORD "#END"
 
 bool read_word(char *buffer, const size_t buffer_size) {
     if (buffer == NULL || buffer_size == 0) {
@@ -12,12 +11,12 @@ bool read_word(char *buffer, const size_t buffer_size) {
     }
 
     if (buffer_size > INT_MAX ||
-        fgets(buffer, (int)buffer_size, stdin) == NULL) {
+        fgets(buffer, (int32_t)buffer_size, stdin) == NULL) {
         return false;
     }
 
     if (strchr(buffer, '\n') == NULL && !feof(stdin)) {
-        int character;
+        int32_t character;
 
         while ((character = getchar()) != '\n' && character != EOF) {
         }
@@ -41,8 +40,9 @@ bool validate_name(const char *name) {
     return strchr(name, '/') == NULL;
 }
 
-bool read_project(Project *project) {
-    if (project == NULL) {
+bool read_project(const AppConfig *config, Project *project) {
+    if (project == NULL || config == NULL ||
+        config->max_module_count > MAX_MODULE_COUNT) {
         return false;
     }
 
@@ -59,9 +59,9 @@ bool read_project(Project *project) {
         return false;
     }
 
-    printf("\nModules (exit: %s):\n", END_WORD);
+    printf("\nModules (exit: %s):\n", config->end_word);
 
-    while (project->module_count < MAX_MODULE_COUNT) {
+    while (project->module_count < config->max_module_count) {
         printf("> ");
 
         Module *module = &project->modules[project->module_count];
@@ -70,7 +70,7 @@ bool read_project(Project *project) {
             return false;
         }
 
-        if (strcmp(module->name, END_WORD) == 0) {
+        if (strcmp(module->name, config->end_word) == 0) {
             return true;
         }
 

@@ -4,6 +4,7 @@
 #include <libxml/tree.h>
 
 #include "project.h"
+#include "config.h"
 
 typedef struct {
     xmlDoc *document;
@@ -17,6 +18,7 @@ bool xml_template_open(
 void xml_template_close(XmlTemplate *template);
 
 bool xml_template_create_structure(
+    const AppConfig *config,
     const XmlTemplate *template,
     const Project *project
 );

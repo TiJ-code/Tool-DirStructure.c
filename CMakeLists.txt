@@ -25,6 +25,7 @@ separate_arguments(LIBXML2_STATIC_LINK_FLAGS NATIVE_COMMAND
 
 set(SOURCES
         src/main.c
+        src/config.c
         src/input.c
         src/path.c
         src/filesystem.c

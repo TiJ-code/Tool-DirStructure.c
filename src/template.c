@@ -28,6 +28,7 @@ static bool directory_ready(const char *path) {
 }
 
 static bool create_dirs_node(
+    const AppConfig *config,
     const xmlNode *dirs_node,
     const Project *project
 ) {
@@ -43,7 +44,7 @@ static bool create_dirs_node(
 
     bool success = true;
 
-    for (size_t i = 0; i < project->module_count; i++) {
+    for (size_t i = 0; i < project->module_count && i < config->max_module_count; i++) {
         const Module *module = &project->modules[i];
         char base_path[PATH_BUFFER_SIZE];
 
@@ -118,6 +119,7 @@ static bool create_dirs_node(
 }
 
 static bool create_structure_from_document(
+    const AppConfig *config,
     const xmlDoc *document,
     const Project *project
 ) {
@@ -145,7 +147,7 @@ static bool create_structure_from_document(
         }
 
         if (strcmp((const char *)node->name, XML_TAG_DIRS) == 0) {
-            if (!create_dirs_node(node, project)) {
+            if (!create_dirs_node(config, node, project)) {
                 success = false;
             }
         } else {
@@ -188,15 +190,18 @@ void xml_template_close(XmlTemplate *template) {
 }
 
 bool xml_template_create_structure(
+    const AppConfig *config,
     const XmlTemplate *template,
     const Project *project
 ) {
-    if (template == NULL || template->document == NULL || project == NULL) {
+    if (config == NULL || template == NULL ||
+        template->document == NULL || project == NULL) {
         return false;
     }
 
     return create_structure_from_document(
-        (const xmlDoc *)template->document,
+        config,
+        template->document,
         project
     );
 }
