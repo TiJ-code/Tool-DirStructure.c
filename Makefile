@@ -1,19 +1,19 @@
-CC = gcc
-CFLAGS = -Wall -Wextra $(shell pkg-config --cflags libxml-2.0)
-LDFLAGS =  $(shell pkg-config --libs libxml-2.0)
+BUILD_DIR := cmake-build
 
-.PHONY: all
+.PHONY: all build static clean configure
 
 all: build
 
-build: structure.c
-	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+configure:
+	cmake -S . -B $(BUILD_DIR) -DCMAKE_BUILD_TYPE=Release
 
-static: structure.c
-	$(CC) $(CFLAGS) -o build-static $^ \
-		$(shell pkg-config --cflags --static libxml-2.0) \
-		$(shell pkg-config --libs --static libxml-2.0) \
+build: configure
+	cmake --build $(BUILD_DIR) --target structure
+	cp $(BUILD_DIR)/structure $@
+
+static: configure
+	cmake --build $(BUILD_DIR) --target structure-static
+	cp $(BUILD_DIR)/structure-static build-static
 
 clean:
-	rm -f build build-static
-
+	rm -rf $(BUILD_DIR) build build-static

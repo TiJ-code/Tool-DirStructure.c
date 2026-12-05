@@ -1,2 +1,10 @@
 build
 build-static
+cmake-build
+cmake-build-debug
+cmake-build-release
+CMakeUserPresets.json
+compile_commands.json
+.idea/workspace.xml
+.idea/misc.xml
+.idea/discord.xml

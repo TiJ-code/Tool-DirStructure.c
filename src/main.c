@@ -1,15 +1,11 @@
-#include <stdint.h>
+#include "structure.h"
+
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
 
 #include <libxml2/libxml/parser.h>
-#include <libxml2/libxml/tree.h>
 
-typedef int32_t int32;
-
-#define MAX 256
-#define MAX_MODULES 100
 #define END_KEYWORD "#END"
 
 #define TAG_DIRS "dirs"
