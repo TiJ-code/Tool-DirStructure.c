@@ -9,7 +9,7 @@ set(CMAKE_C_EXTENSIONS OFF)
 configure_file(template.xml template.xml COPYONLY)
 
 find_package(PkgConfig REQUIRED)
-pkg_check_modules(LIBXML2 REQUIRED IMPORTED_TARGET libxml-2.0)
+pkg_check_modules(LIBXML2 REQUIRED libxml-2.0)
 execute_process(
   COMMAND pkg-config --libs --static libxml-2.0
   OUTPUT_VARIABLE LIBXML2_STATIC_LINK_FLAGS
@@ -22,8 +22,7 @@ separate_arguments(LIBXML2_STATIC_LINK_FLAGS NATIVE_COMMAND
 set(SOURCES src/main.c)
 
 add_executable(dir-structure ${SOURCES})
-target_include_directories(dir-structure PRIVATE include)
+target_include_directories(dir-structure PRIVATE include ${LIBXML2_INCLUDE_DIRS})
 target_compile_options(dir-structure PRIVATE -Wall -Wextra)
 target_link_options(dir-structure PRIVATE -static)
-target_link_options(dir-structure PRIVATE ${LIBXML2_STATIC_LINK_FLAGS})
-target_link_libraries(dir-structure PRIVATE PkgConfig::LIBXML2)
+target_link_libraries(dir-structure PRIVATE ${LIBXML2_STATIC_LINK_FLAGS})

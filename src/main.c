@@ -91,14 +91,16 @@ int32 main(void) {
   int32 count = 0;
 
   printf("Root dir:\n> ");
-  scanf("%255s", root);
+  if (scanf("%255s", root) != 1)
+    return 1;
 
   printf("\nModules (exit: %s):\n", END_KEYWORD);
 
   while (count < MAX_MODULES) {
     printf("> ");
 
-    scanf("%255s", modules[count]);
+    if (scanf("%255s", modules[count]) != 1)
+      break;
 
     if (!strcmp(modules[count], END_KEYWORD)) {
       break;
