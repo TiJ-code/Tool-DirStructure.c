@@ -4,6 +4,22 @@
 #include <stdio.h>
 #include <string.h>
 
+static const unsigned char version[] = {
+#embed "../VERSION"
+};
+
+static void print_version() {
+    size_t length = sizeof(version);
+
+    while (length > 0 &&
+           (version[length - 1] == '\n' || version[length - 1] == '\r')) {
+        length--;
+    }
+
+    fwrite(version, 1, length, stdout);
+    fputc('\n', stdout);
+}
+
 int main(int argc, char *argv[]) {
     Project project;
     AppConfig config = app_config_default();
@@ -18,9 +34,12 @@ int main(int argc, char *argv[]) {
             }
 
             config.template_path = argv[++i];
+        } else if (strcmp(argv[i], "--version") == 0) {
+            print_version();
+            return 0;
         } else {
             fprintf(stderr, "Unknown argument: %s\n", argv[i]);
-            fprintf(stderr, "Usage: %s [--template FILE]\n", argv[0]);
+            fprintf(stderr, "Usage: %s <[--template FILE] | [--version]>\n", argv[0]);
             return 1;
         }
     }

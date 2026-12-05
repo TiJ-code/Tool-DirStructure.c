@@ -59,6 +59,7 @@ if(BUILD_TESTING)
       COMMAND ${CMAKE_COMMAND}
         "-DTEST_EXECUTABLE=$<TARGET_FILE:dir-structure>"
         "-DTEST_BINARY_DIR=${CMAKE_CURRENT_BINARY_DIR}"
+        "-DVERSION_FILE=${CMAKE_CURRENT_SOURCE_DIR}/VERSION"
         -P "${TEST_SCRIPT}"
     )
   endforeach()
