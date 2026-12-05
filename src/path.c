@@ -97,3 +97,42 @@ bool resolve_path(
         module
     );
 }
+
+bool join_path(
+    char *output,
+    const size_t output_size,
+    const char *parent,
+    const char *child
+) {
+    size_t output_length = 0;
+
+    output[0] = '\0';
+
+    if (!append_text(
+            output,
+            output_size,
+            &output_length,
+            parent,
+            strlen(parent)
+        )) {
+        return false;
+    }
+
+    if (!append_text(
+            output,
+            output_size,
+            &output_length,
+            "/",
+            1
+        )) {
+        return false;
+    }
+
+    return append_text(
+        output,
+        output_size,
+        &output_length,
+        child,
+        strlen(child)
+    );
+}

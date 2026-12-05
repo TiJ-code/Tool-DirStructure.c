@@ -92,18 +92,12 @@ static bool create_dirs_node(
 
             char directory_path[DIRECTORY_PATH_SIZE];
 
-            const int written = snprintf(
+            if (!join_path(
                 directory_path,
                 sizeof(directory_path),
-                "%s/%s",
                 base_path,
                 (const char *)name
-            );
-
-            if (written < 0) {
-                fprintf(stderr, "Could not load format directory path\n");
-                success = false;
-            } else if ((size_t)written >= sizeof(directory_path)) {
+            )) {
                 fprintf(stderr, "Directory path is too long\n");
                 success = false;
             } else if (!directory_ready(directory_path)) {

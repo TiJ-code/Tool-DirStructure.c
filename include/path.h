@@ -18,3 +18,10 @@ bool resolve_path(
     const char *root,
     const char *module
 );
+
+bool join_path(
+    char *output,
+    size_t output_size,
+    const char *parent,
+    const char *child
+);
