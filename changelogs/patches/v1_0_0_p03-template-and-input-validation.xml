@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<patch version="1">
+    <topic name="default">
+        <component ref="cli">
+            <category name="additions">
+                <entry>an application configuration abstraction</entry>
+                <entry>dynamic module storage without a fixed module limit</entry>
+                <entry>XML template validation</entry>
+            </category>
+            <category name="refactorings">
+                <entry>the template root element to align with the Rust implementation</entry>
+            </category>
+        </component>
+    </topic>
+</patch>

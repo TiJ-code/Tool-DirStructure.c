@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<patch version="1">
+    <topic name="default">
+        <component ref="cli">
+            <category name="refactorings">
+                <entry>the application into focused source modules</entry>
+                <entry>directory and module state into dedicated project abstractions</entry>
+                <entry>XML document access behind an XmlTemplate abstraction</entry>
+                <entry>filesystem results into explicit directory status values</entry>
+                <entry>reusable file-building operations</entry>
+            </category>
+            <category name="fixes">
+                <entry>template discovery in configured build output directories</entry>
+                <entry>static linking and continuous-integration build warnings</entry>
+            </category>
+            <category name="removals">
+                <entry>Makefile-based build configuration</entry>
+            </category>
+        </component>
+    </topic>
+</patch>

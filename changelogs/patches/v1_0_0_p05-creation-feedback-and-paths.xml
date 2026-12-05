@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<patch version="1">
+    <topic name="default">
+        <component ref="cli">
+            <category name="additions">
+                <entry>progress feedback for each created directory</entry>
+                <entry>relative, nested, and absolute root paths</entry>
+                <entry>relative, nested, and absolute module paths</entry>
+                <entry>recursive creation of nested directory paths</entry>
+            </category>
+        </component>
+    </topic>
+</patch>

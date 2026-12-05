@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<patch version="1">
+    <topic name="default">
+        <component ref="cli">
+            <category name="additions">
+                <entry>a self-defined schema format for XML templates</entry>
+                <entry>schema validation built into the executable</entry>
+                <entry>required and value-constrained attribute validation</entry>
+                <entry>explicit child element and occurrence validation</entry>
+                <entry>template schema version selection</entry>
+            </category>
+            <category name="refactorings">
+                <entry>schema validation into dedicated implementation modules</entry>
+            </category>
+        </component>
+    </topic>
+</patch>
