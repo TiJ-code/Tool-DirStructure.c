@@ -2,12 +2,28 @@
 #include "template.h"
 
 #include <stdio.h>
+#include <string.h>
 
-int main(void) {
+int main(int argc, char *argv[]) {
     Project project;
-    const AppConfig config = app_config_default();
+    AppConfig config = app_config_default();
     XmlTemplate template = {0};
     StructureSchema schema = {0};
+
+    for (int i = 1; i < argc; ++i) {
+        if (strcmp(argv[i], "--template") == 0) {
+            if (i + 1 >= argc) {
+                fprintf(stderr, "Missing file path after --template\n");
+                return 1;
+            }
+
+            config.template_path = argv[++i];
+        } else {
+            fprintf(stderr, "Unknown argument: %s\n", argv[i]);
+            fprintf(stderr, "Usage: %s [--template FILE]\n", argv[0]);
+            return 1;
+        }
+    }
 
     if (!structure_schema_open(&config, &schema)) {
         return 1;
