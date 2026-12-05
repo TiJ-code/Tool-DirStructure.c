@@ -1,5 +1,6 @@
 #include "input.h"
 
+#include <ctype.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -25,19 +26,24 @@ bool read_word(char *buffer, const size_t buffer_size) {
     }
 
     buffer[strcspn(buffer, "\n")] = '\0';
-    return buffer[0] != '\0';
+
+    const char *start = buffer;
+    while (*start != '\0' && isspace((unsigned char)*start)) {
+        start++;
+    }
+
+    char *end = buffer + strlen(buffer);
+    while (end > start && isspace((unsigned char)end[-1])) {
+        end--;
+    }
+
+    *end = '\0';
+    memmove(buffer, start, (size_t)(end - start) + 1);
+    return true;
 }
 
 bool validate_name(const char *name) {
-    if (name == NULL || name[0] == '\0') {
-        return false;
-    }
-
-    if (strcmp(name, ".") == 0 || strcmp(name, "..") == 0) {
-        return false;
-    }
-
-    return strchr(name, '/') == NULL;
+    return name != NULL;
 }
 
 bool read_project(const AppConfig *config, Project *project) {
@@ -53,7 +59,7 @@ bool read_project(const AppConfig *config, Project *project) {
         return false;
     }
 
-    if (!validate_name(project->root)) {
+    if (project->root[0] == '\0' || !validate_name(project->root)) {
         fprintf(stderr, "Invalid root directory name\n");
         return false;
     }
